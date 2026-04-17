@@ -1,23 +1,13 @@
-from app.db.db import SessionLocal
-from app.db import crud
+from fastapi import FastAPI
+from app.api import books, categories
 
-def main():
-    db = SessionLocal()
-    try:
-        categories = crud.get_categories(db)
-        print("=== Категории ===")
-        for cat in categories:
-            print(f"ID: {cat.id}, Название: {cat.title}")
-            books = crud.get_books(db, category_id=cat.id)
-            if books:
-                print("  Книги в этой категории:")
-                for book in books:
-                    print(f"    - {book.title} (Цена: {book.price}, Описание: {book.description or 'нет'})")
-            else:
-                print("  (нет книг)")
-            print()
-    finally:
-        db.close()
+app = FastAPI(title="Bookstore API", version="1.0")
 
-if __name__ == "__main__":
-    main()
+app.include_router(books.router)
+app.include_router(categories.router)
+
+@app.get("/")
+
+@app.get("/health", status_code=200)
+def health_check():
+    return {"status": "ok", "message": "Service is alive"}
